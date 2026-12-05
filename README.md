@@ -8,20 +8,23 @@ The project is **far from finished**, and the API, architecture, and project str
 
 ## Current state
 
-For now, NRL is very limited. The main functionality currently implemented is:
+NRL is still small, but it can already be used to build simple console menus (it's meant for the PemuOS menus on a Raspberry Pi CM5). Currently implemented:
 
-* SDL3 initialization
-* Window creation
-* Basic window management
-* Basic `Node` / `Window` structure
+* SDL3 window creation (windowed or fullscreen, scaled to the screen)
+* `Node` tree: children owned by their parent, global position, opacity, visibility
+* `Text` (SDL3_ttf), `Image` (SDL3_image)
+* Shapes: `Rect` (filled, outline, rounded corners), `Line`, `Circle`
+* `Button` (focus + action) and `Menu` (keyboard / gamepad navigation)
 
-Rendering features are still under development.
+See `DEVLOG.md` for the architecture, the work log and the todo list.
 
 ## Requirements
 
 * C++20 compiler
 * CMake 3.20+
 * SDL3
+* SDL3_ttf
+* SDL3_image
 * Git
 
 ## Building
@@ -56,6 +59,10 @@ You can run it with:
 ```bash
 ./build/nrl_example
 ```
+
+The example only opens an empty window (close it with the window button).
+
+The `assets/` folder (font + image) is copied next to the executable by CMake.
 
 ## Testing / Experimenting
 
@@ -111,14 +118,25 @@ examples/
 The current structure is approximately:
 
 ```text
-WRL/
+NRL/
 ├── CMakeLists.txt
+├── DEVLOG.md
+├── assets/
+│   ├── fonts/      (DejaVu Sans + license)
+│   └── images/
 ├── include/
+│   ├── type.h
 │   ├── node.hpp
 │   ├── window.hpp
-│   └── type.h
+│   ├── text.hpp
+│   ├── image.hpp
+│   ├── rect.hpp
+│   ├── line.hpp
+│   ├── circle.hpp
+│   ├── button.hpp
+│   └── menu.hpp
 ├── src/
-│   └── window.cpp
+│   └── (one .cpp per header)
 ├── examples/
 │   └── main.cpp
 └── build/
@@ -132,12 +150,8 @@ The project is still in its early development, so the roadmap is subject to chan
 
 Possible future work includes:
 
-* Rendering primitives
-* Text rendering
-* Texture/image rendering
-* More Node types
+* More Node types (grid of games, scrolling list...)
 * Better transformation handling
-* Input/event handling
 * Multiple example executables
 * Improved cross-platform support
 * Cleaner rendering and window abstractions

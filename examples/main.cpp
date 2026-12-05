@@ -1,47 +1,52 @@
-#include "type.h"
 #include <SDL3/SDL.h>
+#include "type.h"
 #include "window.hpp"
-//main process of the app
+#include "text.hpp"
+#include <string>
+//minimal example: an empty window, closed with the window button
 
-int main(void){
+int main(){
 
-//we start by initialising SDL, if it fail, we return with the error code
    if (!SDL_Init(SDL_INIT_VIDEO))
    {
     SDL_Log("SDL_Init Error: %s",SDL_GetError());
     return 1;
    }
 
-//creating the first window for testing
-    Transform transform;
-    transform.scale.x = 600;
-    transform.scale.y = 400;
-
-//Creating a Node of type window
-    Window window("NRL Test", transform);
-    Window window2("test", transform);
-
-   bool running = true;
-
-//SDL Loop
-   while(running)
+   if (!TTF_Init())
    {
+    SDL_Log("TTF_Init Error: %s",SDL_GetError());
+    SDL_Quit();
+    return 1;
+   }
+
+
+//the window is in its own scope so it is destroyed before SDL_Quit()
+    Window window("NRL", Transform{ .scale{800, 480} });
+   Text txt(window.GetRenderer(), "Hello World", "/home/yunis/NRL/assets/fonts/DejaVuSans.ttf", 20,Transform{.position{100, 100}, .scale{10,10}}, Style{.color{255,0,0}, .visible{true}});
+   Text debug(window.GetRenderer(), "yo", "/home/yunis/NRL/assets/fonts/DejaVuSans.ttf", 20, Transform{.position{10, 10}, .scale{10,10}}, Style{.color{255,0,0}, .visible{true}});
+
+    bool running = true;
+    while(running)
+    {
         SDL_Event event;
-//SDL Event polling to catch closing signal
-        while (SDL_PollEvent(&event))
+        while(SDL_PollEvent(&event))
         {
             if(event.type == SDL_EVENT_QUIT)
             {
                 running = false;
             }
         }
+
+        window.Render();
+        txt.transform.position.x += 1;
+        debug.SetText(std::to_string(txt.transform.position.x));
+        txt.Render();
+        debug.Render();
         SDL_RenderPresent(window.GetRenderer());
-        SDL_RenderPresent(window2.GetRenderer());
-   }
+        SDL_Delay((float)(1/60));
+    }
 
-// no need to manually destroy Node, automatically destroyed in the constructor
    SDL_Quit();
-
-
-    return 0;
+   return 0;
 }
