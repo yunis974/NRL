@@ -34,7 +34,6 @@ Journal de bord du projet, pour les humains **et** les agents IA qui passent apr
 | `include/line.hpp`, `src/line.cpp` | `Line` : ligne entre deux points, épaisseur possible. `transform.position` = départ, `delta` = arrivée relative au départ. |
 | `include/circle.hpp`, `src/circle.cpp` | `Circle` : cercle plein ou anneau. **`transform.position` = centre.** |
 | `include/button.hpp`, `src/button.cpp` | `Button` : un `Rect` arrondi + un `Text` centré (enfants). État focus (couleurs différentes), `std::function<void()> onPress`. |
-| `include/menu.hpp`, `src/menu.cpp` | `Menu` : liste verticale (ou horizontale) de `Button`, un seul a le focus. `HandleEvent()` gère clavier + manette, `onBack` pour le retour. |
 | `include/main.hpp` | Ancien header utilitaire, inutilisé pour l'instant (gardé tel quel). |
 | `examples/main.cpp` | La démo (un seul `.cpp` autorisé dans `examples/`). |
 | `assets/` | Ressources de la démo (police DejaVu Sans + sa licence, image de test). Copié à côté de l'exécutable par CMake. |
@@ -46,7 +45,7 @@ Journal de bord du projet, pour les humains **et** les agents IA qui passent apr
 - **Position** : `transform.position` est relative au parent. `GetGlobalPosition()` additionne les positions en remontant **toute** la chaîne des parents.
 - **Opacité** : `GetGlobalOpacity()` multiplie les opacités de toute la chaîne. Baisser l'opacité d'un parent estompe tout son sous-arbre.
 - **Window** est la racine : ses enfants commencent en (0,0). Son destructeur détruit les enfants **avant** le renderer (les textures doivent mourir avant lui).
-- **Menus** : un `Menu` place ses boutons les uns sous les autres. Il garde des pointeurs bruts vers ses boutons (`buttons`), mais ce sont ses `children` qui les possèdent. Dans la démo, un pointeur `activeMenu` désigne le seul menu qui reçoit les événements ; changer d'écran = cacher un menu, en montrer un autre, changer `activeMenu`.
+- **Menus** : NRL ne fournit plus de classe `Menu` (retirée le 2026-12-08). La navigation et la grille de jeux sont codées dans PemuOS_interface, avec les nodes de NRL.
 - **Résolution** : `Window` utilise `SDL_SetRenderLogicalPresentation` (letterbox). On place tout en coordonnées « logiques » (la taille donnée à la fenêtre), SDL met à l'échelle vers l'écran réel. Pratique en plein écran sur le Pi.
 
 ---
@@ -80,6 +79,12 @@ cmake --build build
 ## 4. Journal des modifications
 
 (les plus récentes en haut)
+
+### 2026-12-08 — Retrait de `Menu` (agent IA, à la demande de yunis974)
+
+- Suppression de `include/menu.hpp` et `src/menu.cpp`. Le menu de PemuOS (grille de jeux comme sur la maquette Figma) sera refait dans PemuOS_interface ; garder une deuxième version ici aurait créé des conflits.
+- Rien d'autre ne l'incluait. Le CMake ramasse les sources par `GLOB`, il n'y avait donc rien à y changer.
+- README et DEVLOG mis à jour.
 
 ### 2026-11-24 — Exemple réduit au minimum
 
@@ -143,15 +148,13 @@ cmake --build build
 - [x] `Image`
 - [x] Formes : `Rect` (plein, contour, coins arrondis), `Line`, `Circle`
 - [x] `Button` (focus + action)
-- [x] `Menu` (navigation clavier / manette)
+- [x] ~~`Menu` (navigation clavier / manette)~~ retiré le 2026-12-08, déplacé dans PemuOS_interface
 - [x] Démo complète
 - [x] README à jour
 - [ ] Tester sur le Raspberry Pi CM5 (KMSDRM, plein écran, vraie manette / boutons)
 - [ ] Vérifier le mapping des boutons de la manette de la console
 
 **Idées pour plus tard**
-- [ ] Liste de jeux qui défile (plus d'entrées que l'écran) : un `Menu` dont la position suit l'élément sélectionné
-- [ ] Grille de jaquettes (navigation 2D haut/bas/gauche/droite)
 - [ ] Stick analogique de la manette (avec un seuil) et répétition quand on garde la croix appuyée
 - [ ] Cache de polices partagé (une seule ouverture par fichier + taille)
 - [ ] Texte sur plusieurs lignes (`TTF_RenderText_Blended_Wrapped`) et alignement
@@ -164,8 +167,7 @@ cmake --build build
 
 - Formes sans anti-aliasing (bords un peu crénelés sur les arrondis et les cercles).
 - Pas de retour à la ligne automatique dans `Text` : une ligne trop longue dépasse de son parent.
-- Ne pas appeler `Menu::Clear()` ou `RemoveChild()` sur un bouton **depuis son propre `onPress`** : le bouton (et la lambda en cours d'exécution) serait détruit pendant l'appel. Faire le changement après, dans la boucle principale.
-- `RemoveChild()` sur un bouton d'un `Menu` laisse un pointeur invalide dans le menu : passer par `Menu::Clear()`.
+- Ne pas appeler `RemoveChild()` sur un bouton **depuis son propre `onPress`** : le bouton (et la lambda en cours d'exécution) serait détruit pendant l'appel. Faire le changement après, dans la boucle principale.
 - Pas de clipping : un enfant qui sort de son parent est quand même dessiné.
 - Manette testée uniquement par le code (événements SDL), pas encore avec une vraie manette. Le stick analogique n'est pas géré.
 - Pas encore testé sur le Pi.

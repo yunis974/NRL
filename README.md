@@ -14,7 +14,9 @@ NRL is still small, but it can already be used to build simple console menus (it
 * `Node` tree: children owned by their parent, global position, opacity, visibility
 * `Text` (SDL3_ttf), `Image` (SDL3_image)
 * Shapes: `Rect` (filled, outline, rounded corners), `Line`, `Circle`
-* `Button` (focus + action) and `Menu` (keyboard / gamepad navigation)
+* `Button` (focus + action)
+
+The menu itself (navigation, game grid) lives in [PemuOS_interface](https://github.com/yunis974/PemuOS_interface), not in NRL.
 
 See `DEVLOG.md` for the architecture, the work log and the todo list.
 
@@ -133,8 +135,7 @@ NRL/
 │   ├── rect.hpp
 │   ├── line.hpp
 │   ├── circle.hpp
-│   ├── button.hpp
-│   └── menu.hpp
+│   └── button.hpp
 ├── src/
 │   └── (one .cpp per header)
 ├── examples/
